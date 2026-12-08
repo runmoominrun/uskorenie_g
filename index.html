@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ускорение свободного падения</title>
+
+<style>
+:root {
+    --bg-deep:      #0b1420;
+    --bg-panel:     #111d2c;
+    --bg-card:      #16263a;
+    --bg-card-2:    #1a2d45;
+    --border:       #22374f;
+    --border-soft:  #1c2f45;
+    --text-main:    #d6e4f0;
+    --text-muted:   #7d95ad;
+    --text-dim:     #5a7290;
+    --accent:       #3ce0ff;
+    --accent-2:     #b76bff;
+    --accent-glow:  #3ce0ff55;
+    --accent-soft:  #3ce0ff22;
+    --danger:       #ff5b7a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    overflow: hidden;
+}
+
+/* ---------- Заголовок ---------- */
+header {
+    position: relative;
+    height: 82px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(ellipse at 20% 50%, #1d3a5c55 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 50%, #3a1d5c55 0%, transparent 60%),
+        linear-gradient(135deg, #0d1a2b 0%, #13253d 50%, #0d1a2b 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+}
+
+header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent,
+        var(--accent) 20%,
+        var(--accent-2) 50%,
+        var(--accent) 80%,
+        transparent);
+    opacity: 0.7;
+    box-shadow: 0 0 12px var(--accent-glow);
+}
+
+header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(1px 1px at 8% 30%, #ffffff66 50%, transparent 51%),
+        radial-gradient(1px 1px at 22% 70%, #ffffff44 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 45% 20%, #3ce0ff88 50%, transparent 51%),
+        radial-gradient(1px 1px at 68% 75%, #ffffff55 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 88% 35%, #b76bff88 50%, transparent 51%),
+        radial-gradient(1px 1px at 95% 65%, #ffffff44 50%, transparent 51%);
+    pointer-events: none;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, var(--accent) 0%, #8ab8ff 40%, var(--accent-2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 0 30px var(--accent-glow);
+    animation: titlePulse 4s ease-in-out infinite;
+}
+
+@keyframes titlePulse {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.25); }
+}
+
+/* ---------- Подпись автора ---------- */
+.author {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    font-size: 13px; /* Чуть увеличил размер для читаемости */
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--text-muted); /* Сделал цвет чуть светлее */
+    z-index: 2;
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #0f1b2aaa;
+    backdrop-filter: blur(6px);
+    pointer-events: none;
+}
+
+.author::before {
+    content: '· ';
+    color: var(--accent);
+    font-weight: 700;
+}
+
+/* ---------- Layout ---------- */
+main {
+    height: calc(100vh - 82px);
+    padding: 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 14px;
+}
+
+.globe-card, .info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow:
+        0 4px 20px #00000055,
+        inset 0 1px 0 #ffffff08;
+}
+
+.globe-card {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+}
+
+#globe {
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+#globe:active { cursor: grabbing; }
+
+.hint {
+    position: absolute;
+    bottom: 17px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f1b2acc;
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    padding: 10px 18px;
+    border-radius: 9px;
+    color: var(--text-muted);
+    font-size: 13px;
+    pointer-events: none;
+    white-space: nowrap;
+    text-align: center;
+    box-shadow: 0 4px 16px #00000066;
+}
+
+/* ---------- Сайдбар ---------- */
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+.info-card {
+    padding: 17px;
+    background: linear-gradient(160deg, var(--bg-card) 0%, var(--bg-card-2) 100%);
+}
+
+.info-card h3 {
+    margin: 0 0 15px;
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+/* ---------- Результат ---------- */
+.result {
+    background: linear-gradient(160deg, #0f1e30 0%, #13263c 100%);
+    border: 1px solid #1f3a55;
+    border-radius: 11px;
+    padding: 18px 12px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.result::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent, var(--accent), var(--accent-2), transparent);
+    opacity: 0.8;
+}
+
+.result-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.value {
+    color: var(--accent);
+    font-size: 42px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 1px;
+    text-shadow:
+        0 0 20px var(--accent-glow),
+        0 0 40px #3ce0ff33;
+    transition: text-shadow 0.3s;
+}
+
+.unit {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+}
+
+/* ---------- Координаты ---------- */
+.coordinates {
+    margin-top: 15px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: var(--text-muted);
+}
+
+.coordinates span {
+    color: var(--text-main);
+    font-weight: 600;
+}
+
+#latitude, #longitude {
+    color: var(--accent);
+}
+
+/* ---------- Кнопки ---------- */
+.buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.info-card.points-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.info-card.points-card .buttons {
+    flex: 1;
+    min-height: 0;
+}
+
+.info-card.points-card button {
+    min-height: 64px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button {
+    border: 1px solid var(--border);
+    background: #16283d;
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 11px 6px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+}
+
+button:hover {
+    background: #1c3450;
+    border-color: #2f5580;
+    color: #e8f4ff;
+}
+
+button.active {
+    background: linear-gradient(135deg, #1a3a55, #1e4a6e);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow:
+        0 0 0 1px var(--accent-glow),
+        0 0 16px var(--accent-glow),
+        inset 0 0 12px #3ce0ff11;
+    text-shadow: 0 0 8px var(--accent-glow);
+}
+
+/* ---------- Загрузка ---------- */
+#loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-panel);
+    color: var(--text-muted);
+    font-size: 15px;
+    text-align: center;
+    padding: 24px;
+    z-index: 2;
+    transition: opacity 0.4s;
+}
+
+#loading.hidden { display: none; }
+
+#loading.error {
+    color: var(--danger);
+    line-height: 1.6;
+}
+
+/* ---------- Скроллбар ---------- */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb {
+    background: #253d58;
+    border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover { background: #2f5580; }
+
+/* ---------- Мобильная версия ---------- */
+@media(max-width: 750px) {
+    body { overflow: auto; }
+    header {
+        height: 64px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+    header h1 { font-size: 16px; letter-spacing: 1px; }
+    .author {
+        top: 6px;
+        right: 8px;
+        font-size: 11px;
+        padding: 3px 6px;
+        letter-spacing: 0.5px;
+    }
+    main {
+        height: auto;
+        min-height: calc(100vh - 64px);
+        grid-template-columns: 1fr;
+    }
+    .globe-card {
+        height: 55vh;
+        min-height: 350px;
+    }
+    .side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media(max-width: 430px) {
+    .side { grid-template-columns: 1fr; }
+    .hint {
+        width: calc(100% - 24px);
+        white-space: normal;
+    }
+    header h1 { font-size: 14px; }
+    .author {
+        position: static;
+        margin-left: auto;
+        margin-right: 8px;
+        font-size: 11px;
+    }
+}
+</style>
+</head>
+
+<body>
+<header>
+    <h1>Ускорение свободного падения</h1>
+    <div class="author">АлексеЕВа</div>
+</header>
+
+<main>
+    <div class="globe-card">
+        <div id="globe"></div>
+        <div id="loading" role="status" aria-live="polite">Загрузка географической карты Земли…</div>
+        <div class="hint" id="hint">Вращайте глобус · Выберите точку поверхности</div>
+    </div>
+
+    <div class="side">
+        <div class="info-card">
+            <h3>Ускорение свободного падения</h3>
+            <div class="result">
+                <div class="result-label">Значение g в выбранной точке</div>
+                <div class="value" id="gValue" aria-live="polite">9,7803</div>
+                <div class="unit">м/с²</div>
+            </div>
+            <div class="coordinates">
+                Широта: <span id="latitude">0,00°</span><br>
+                Долгота: <span id="longitude">0,00°</span><br>
+                Местоположение: <span id="place">Экватор</span>
+            </div>
+        </div>
+
+        <div class="info-card points-card">
+            <h3>Выбрать точку</h3>
+            <div class="buttons">
+                <button data-point="north">Северный полюс</button>
+                <button data-point="south">Южный полюс</button>
+                <button data-point="equator">Экватор</button>
+                <button data-point="middle" title="50° с.ш., 20° в.д.">Средние широты</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------- Константы ---------- */
+const EARTH_FLATTENING   = 0.99665;
+const MARKER_OFFSET      = 1.009;
+const LINE_OUTER_OFFSET  = 1.035;
+const EARTH_RADIUS       = 1;
+
+const G_EQUATOR = 9.7803253359;
+const G_K       = 0.00193185265241;
+const G_E2      = 0.00669437999013;
+
+/* ---------- DOM ---------- */
+const container = document.getElementById('globe');
+const loading   = document.getElementById('loading');
+const hint      = document.getElementById('hint');
+
+if (matchMedia('(pointer: coarse)').matches) {
+    hint.textContent = 'Вращайте глобус пальцем · Коснитесь точки поверхности';
+}
+
+/* ---------- Сцена ---------- */
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#0b1420');
+
+const camera = new THREE.PerspectiveCamera(
+    38,
+    container.clientWidth / container.clientHeight,
+    0.1,
+    100
+);
+camera.position.set(0, 0, 5.2);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(container.clientWidth, container.clientHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+container.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.055;
+controls.enablePan = false;
+controls.minDistance = 2.8;
+controls.maxDistance = 8;
+
+scene.add(new THREE.AmbientLight(0x8ab8ff, 1.2));
+
+const sunlight = new THREE.DirectionalLight(0xcfe4ff, 2.0);
+sunlight.position.set(4, 3, 5);
+scene.add(sunlight);
+
+const rimLight = new THREE.DirectionalLight(0x9b6bff, 1.2);
+rimLight.position.set(-5, -2, -4);
+scene.add(rimLight);
+
+const earthGroup = new THREE.Group();
+scene.add(earthGroup);
+
+/* ---------- Текстура ---------- */
+async function createEarthTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 4096;
+    canvas.height = 2048;
+
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const ocean = '#0e2a45';
+    const land  = '#1d5e7a';
+    const coast = '#3ce0ff';
+
+    ctx.fillStyle = ocean;
+    ctx.fillRect(0, 0, W, H);
+
+    const url = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_land.geojson';
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error('Сервер карты вернул ошибку: ' + response.status);
+    }
+    const geo = await response.json();
+
+    const LON_OFFSET_DEG = 90;
+
+    function drawRing(ring, fillColor, strokeColor = null) {
+        const points = [];
+        let previousX = null;
+
+        for (const point of ring) {
+            const lon = point[0];
+            const lat = Math.max(-90, Math.min(90, point[1]));
+
+            let x = (((lon + LON_OFFSET_DEG) % 360) + 360) % 360 / 360 * W;
+            const y = (90 - lat) / 180 * H;
+
+            if (previousX !== null) {
+                while (x - previousX > W / 2) x -= W;
+                while (x - previousX < -W / 2) x += W;
+            }
+
+            points.push([x, y]);
+            previousX = x;
+        }
+
+        for (const shift of [-W, 0, W]) {
+            ctx.beginPath();
+            points.forEach(([x, y], index) => {
+                if (index === 0) ctx.moveTo(x + shift, y);
+                else ctx.lineTo(x + shift, y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = fillColor;
+            ctx.fill();
+            if (strokeColor) {
+                ctx.strokeStyle = strokeColor;
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            }
+        }
+    }
+
+    for (const feature of geo.features) {
+        const geometry = feature.geometry;
+        if (!geometry) continue;
+
+        const polygons = geometry.type === 'Polygon'
+            ? [geometry.coordinates]
+            : geometry.type === 'MultiPolygon'
+                ? geometry.coordinates
+                : [];
+
+        for (const polygon of polygons) {
+            if (!polygon.length) continue;
+            drawRing(polygon[0], land, coast);
+            for (let i = 1; i < polygon.length; i++) {
+                drawRing(polygon[i], ocean);
+            }
+        }
+    }
+
+    ctx.strokeStyle = 'rgba(60, 224, 255, 0.12)';
+    ctx.lineWidth = 2;
+
+    for (let lat = -60; lat <= 60; lat += 30) {
+        const y = (90 - lat) / 180 * H;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+    }
+    for (let lon = 30; lon < 360; lon += 30) {
+        const x = lon / 360 * W;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, H);
+        ctx.stroke();
+    }
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    texture.needsUpdate = true;
+    return texture;
+}
+
+/* ---------- Земля ---------- */
+const geometry = new THREE.SphereGeometry(EARTH_RADIUS, 128, 96);
+
+const earthMaterial = new THREE.MeshStandardMaterial({
+    color: '#0e2a45',
+    roughness: 0.85,
+    metalness: 0.05
+});
+
+const earth = new THREE.Mesh(geometry, earthMaterial);
+earth.scale.set(1, EARTH_FLATTENING, 1);
+earthGroup.add(earth);
+
+const atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_RADIUS * 1.012, 96, 64),
+    new THREE.MeshBasicMaterial({
+        color: '#3ce0ff',
+        transparent: true,
+        opacity: 0.15,
+        side: THREE.BackSide
+    })
+);
+atmosphere.scale.y = EARTH_FLATTENING;
+earthGroup.add(atmosphere);
+
+const glow = new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_RADIUS * 1.06, 64, 48),
+    new THREE.MeshBasicMaterial({
+        color: '#b76bff',
+        transparent: true,
+        opacity: 0.06,
+        side: THREE.BackSide
+    })
+);
+glow.scale.y = EARTH_FLATTENING;
+earthGroup.add(glow);
+
+const marker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.02, 20, 20),
+    new THREE.MeshBasicMaterial({ color: '#3ce0ff' })
+);
+marker.visible = false;
+earthGroup.add(marker);
+
+const markerLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(), new THREE.Vector3()
+    ]),
+    new THREE.LineBasicMaterial({ color: '#3ce0ff', transparent: true, opacity: 0.9 })
+);
+markerLine.visible = false;
+earthGroup.add(markerLine);
+
+createEarthTexture()
+    .then(texture => {
+        earthMaterial.map = texture;
+        earthMaterial.color.set('#ffffff');
+        earthMaterial.needsUpdate = true;
+        loading.classList.add('hidden');
+    })
+    .catch(err => {
+        console.error(err);
+        loading.classList.add('error');
+        loading.textContent =
+            'Не удалось загрузить географическую карту. ' +
+            'Показана упрощённая модель. Проверьте подключение к интернету.';
+        setTimeout(() => loading.classList.add('hidden'), 4000);
+    });
+
+/* ---------- Физика ---------- */
+function calculateG(latitudeDeg) {
+    const phi = THREE.MathUtils.degToRad(latitudeDeg);
+    const sin2 = Math.sin(phi) ** 2;
+    return G_EQUATOR * (1 + G_K * sin2) / Math.sqrt(1 - G_E2 * sin2);
+}
+
+/* ---------- Форматирование ---------- */
+function formatCoordinate(value, positive, negative) {
+    const direction = value >= 0 ? positive : negative;
+    return Math.abs(value).toFixed(2).replace('.', ',') + '° ' + direction;
+}
+
+function getPlace(latitude) {
+    const abs = Math.abs(latitude);
+    if (abs >= 89.5) return 'Полюс';
+    if (abs >= 85)  return 'Полярная область';
+    if (abs <= 0.5) return 'Экватор';
+    if (abs <= 5)   return 'Экваториальная область';
+    if (abs <= 30)  return 'Тропики';
+    if (abs <= 60)  return 'Средние широты';
+    return 'Высокие широты';
+}
+
+function updateDisplay(latitude, longitude) {
+    const g = calculateG(latitude);
+    document.getElementById('gValue').textContent =
+        g.toFixed(4).replace('.', ',');
+    document.getElementById('latitude').textContent =
+        formatCoordinate(latitude, 'с.ш.', 'ю.ш.');
+    document.getElementById('longitude').textContent =
+        formatCoordinate(longitude, 'в.д.', 'з.д.');
+    document.getElementById('place').textContent = getPlace(latitude);
+}
+
+/* ---------- Маркер ---------- */
+function setMarker(latitude, longitude) {
+    const lat = THREE.MathUtils.degToRad(latitude);
+    const lon = THREE.MathUtils.degToRad(longitude);
+
+    const x = -Math.cos(lat) * Math.sin(lon);
+    const y =  Math.sin(lat);
+    const z =  Math.cos(lat) * Math.cos(lon);
+
+    const dir = new THREE.Vector3(x, y, z);
+
+    marker.position.set(
+        dir.x * MARKER_OFFSET,
+        dir.y * MARKER_OFFSET * EARTH_FLATTENING,
+        dir.z * MARKER_OFFSET
+    );
+    marker.visible = true;
+
+    const inner = marker.position.clone();
+    const outer = new THREE.Vector3(
+        dir.x * LINE_OUTER_OFFSET,
+        dir.y * LINE_OUTER_OFFSET * EARTH_FLATTENING,
+        dir.z * LINE_OUTER_OFFSET
+    );
+
+    markerLine.geometry.setFromPoints([inner, outer]);
+    markerLine.visible = true;
+
+    updateDisplay(latitude, longitude);
+}
+
+/* ---------- Кнопки предустановок ---------- */
+const presetPoints = {
+    north:   [90, 0],
+    south:   [-90, 0],
+    equator: [0, 0],
+    middle:  [50, 20]
+};
+
+function clearActiveButtons() {
+    document.querySelectorAll('[data-point]').forEach(b => b.classList.remove('active'));
+}
+
+document.querySelectorAll('[data-point]').forEach(button => {
+    button.addEventListener('click', () => {
+        clearActiveButtons();
+        button.classList.add('active');
+        const [lat, lon] = presetPoints[button.dataset.point];
+        setMarker(lat, lon);
+    });
+});
+
+/* ---------- Клик по глобусу ---------- */
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+renderer.domElement.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+
+    window.addEventListener('pointerup', function onPointerUp(upEvent) {
+        const moved = Math.hypot(
+            upEvent.clientX - startX,
+            upEvent.clientY - startY
+        );
+        if (moved > 5) return;
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((upEvent.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((upEvent.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObject(earth);
+        if (!hits.length) return;
+
+        const localPoint = earthGroup.worldToLocal(hits[0].point.clone());
+
+        const normalizedY = THREE.MathUtils.clamp(localPoint.y, -1, 1);
+        const latitude  = THREE.MathUtils.radToDeg(Math.asin(normalizedY));
+
+        let longitude = THREE.MathUtils.radToDeg(
+            Math.atan2(-localPoint.x, localPoint.z)
+        );
+        if (longitude >= 180)  longitude -= 360;
+        if (longitude < -180)  longitude += 360;
+
+        clearActiveButtons();
+        setMarker(latitude, longitude);
+    }, { once: true });
+});
+
+/* ---------- Анимация ---------- */
+function animate() {
+    requestAnimationFrame(animate);
+    controls.update();
+    renderer.render(scene, camera);
+}
+animate();
+
+/* ---------- Resize ---------- */
+window.addEventListener('resize', () => {
+    const width  = container.clientWidth;
+    const height = container.clientHeight;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height);
+});
+
+/* ---------- Начальная точка ---------- */
+setMarker(0, 0);
+document.querySelector('[data-point="equator"]').classList.add('active');
+
+/* ---------- Глобальная обработка ошибок ---------- */
+window.addEventListener('error', () => {
+    if (!loading.classList.contains('hidden') &&
+        !loading.classList.contains('error')) {
+        loading.classList.add('error');
+        loading.textContent =
+            'Не удалось загрузить 3D-модель. Проверьте подключение к интернету и обновите страницу.';
+    }
+});
+</script>
+
+</body>
+</html>
